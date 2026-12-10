@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Toaster } from "react-hot-toast";
 import { PwaRegister } from "@/components/pwa-register";
 import { HydrateStores } from "@/components/hydrate-stores";
+import { RealtimeNotifications } from "@/components/realtime-notifications";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <HydrateStores />
+      <RealtimeNotifications />
       {children}
       <Toaster
         position="top-right"

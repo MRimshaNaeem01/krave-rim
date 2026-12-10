@@ -6,6 +6,7 @@ const nav = [
   { href: "/restaurant/menu", label: "Menu & categories" },
   { href: "/restaurant/profile", label: "Restaurant profile" },
   { href: "/restaurant/earnings", label: "Earnings" },
+  { href: "/restaurant/notifications", label: "Notifications" },
 ];
 
 export default function RestaurantLayout({ children }: { children: React.ReactNode }) {

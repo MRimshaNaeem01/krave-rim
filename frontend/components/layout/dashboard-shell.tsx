@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { AuthGuard } from "@/components/guard";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import type { Role } from "@/types/api";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth-store";
@@ -46,6 +47,14 @@ export function DashboardShell({
   }
 
   const rider = title === "Rider";
+  const notificationsHref =
+    title === "Customer"
+      ? "/account/notifications"
+      : title === "Restaurant"
+        ? "/restaurant/notifications"
+        : title === "Rider"
+          ? "/rider/notifications"
+          : "/admin/notifications";
 
   return (
     <AuthGuard roles={roles}>
@@ -81,9 +90,7 @@ export function DashboardShell({
               </button>
               <p className="font-display text-sm font-semibold md:hidden">{title}</p>
               <div className="ml-auto flex items-center gap-3 text-sm">
-                <Link href={title === "Customer" ? "/account/notifications" : pathname} className="rounded-[10px] p-2 hover:bg-cream" aria-label="Notifications">
-                  <Bell className="h-4 w-4" />
-                </Link>
+                <NotificationBell href={notificationsHref} className="rounded-[10px] p-2 hover:bg-cream [&>svg]:h-4 [&>svg]:w-4" />
                 <span className="hidden text-ink-2 sm:inline">{user?.fullName}</span>
               </div>
             </header>

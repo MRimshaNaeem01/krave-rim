@@ -9,6 +9,7 @@ import { useCartStore } from "@/store/cart-store";
 import { CITY } from "@/constants/brand";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { api } from "@/services/api";
 import { cn } from "@/lib/utils";
 
@@ -102,14 +103,17 @@ export function SiteHeader() {
               aria-label="Search"
             />
           </form>
-          <Link href="/cart" className="relative ml-auto rounded-full p-2 hover:bg-peach lg:ml-0" aria-label="Cart">
-            <ShoppingBag className="h-5 w-5" />
-            {count > 0 && (
-              <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">
-                {count}
-              </span>
-            )}
-          </Link>
+          <div className="ml-auto flex items-center gap-1">
+            {user && <NotificationBell href="/account/notifications" />}
+            <Link href="/cart" className="relative rounded-full p-2 hover:bg-peach" aria-label="Cart">
+              <ShoppingBag className="h-5 w-5" />
+              {count > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">
+                  {count}
+                </span>
+              )}
+            </Link>
+          </div>
           {user ? (
             <div className="hidden items-center gap-2 md:flex">
               <Link href={dash} className="text-sm font-semibold">

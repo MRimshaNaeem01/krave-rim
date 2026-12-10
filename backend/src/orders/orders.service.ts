@@ -9,7 +9,7 @@ import { Address, AddressDocument } from '../addresses/schemas/address.schema';
 import { Coupon, CouponDocument, DiscountType } from '../coupons/schemas/coupon.schema';
 import { Setting, SettingDocument } from '../settings/schemas/setting.schema';
 import { DeliveryZone, DeliveryZoneDocument } from '../settings/schemas/delivery-zone.schema';
-import { Notification, NotificationDocument } from '../notifications/schemas/notification.schema';
+import { NotificationsService } from '../notifications/notifications.service';
 import { RiderProfile, RiderProfileDocument } from '../riders/schemas/rider-profile.schema';
 import { Delivery, DeliveryDocument, DeliveryStatus } from '../deliveries/schemas/delivery.schema';
 import { Counter, CounterDocument } from '../common/schemas/counter.schema';
@@ -37,10 +37,10 @@ export class OrdersService {
     @InjectModel(Coupon.name) private couponModel: Model<CouponDocument>,
     @InjectModel(Setting.name) private settingModel: Model<SettingDocument>,
     @InjectModel(DeliveryZone.name) private zoneModel: Model<DeliveryZoneDocument>,
-    @InjectModel(Notification.name) private notifModel: Model<NotificationDocument>,
     @InjectModel(RiderProfile.name) private riderModel: Model<RiderProfileDocument>,
     @InjectModel(Delivery.name) private deliveryModel: Model<DeliveryDocument>,
     @InjectModel(Counter.name) private counterModel: Model<CounterDocument>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async checkout(customerId: string, dto: any) {
@@ -348,7 +348,7 @@ export class OrdersService {
 
   private async notify(recipientId: string, title: string, message: string, type: string, relatedOrderId: Types.ObjectId | null) {
     try {
-      await this.notifModel.create({ recipientId: new Types.ObjectId(recipientId), title, message, type, relatedOrderId, isRead: false });
+      await this.notifications.create({ recipientId, title, message, type, relatedOrderId });
     } catch { /* notification failure should not break order flow */ }
   }
 

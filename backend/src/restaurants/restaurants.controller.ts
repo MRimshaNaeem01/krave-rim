@@ -19,6 +19,8 @@ class CreateRestaurantDto {
   @ApiPropertyOptional({ type: [String] }) @IsOptional() @IsArray() cuisineTypes?: string[];
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) minimumOrderAmount?: number;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(5) estimatedPreparationTime?: number;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() isOpen?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() isTemporarilyPaused?: boolean;
 }
 
 class UpdateRestaurantDto {
