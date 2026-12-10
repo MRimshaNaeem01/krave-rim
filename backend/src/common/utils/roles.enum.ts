@@ -1,0 +1,6 @@
+export enum Role {
+  CUSTOMER = 'CUSTOMER',
+  RESTAURANT = 'RESTAURANT',
+  RIDER = 'RIDER',
+  ADMIN = 'ADMIN',
+}

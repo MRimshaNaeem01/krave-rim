@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(242, 139, 82, 0.12), transparent 55%),
+    radial-gradient(900px 400px at 100% 0%, rgba(175, 142, 177, 0.18), transparent 50%),
+    var(--cream);
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-fraunces), var(--font-jakarta), Georgia, serif;
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: #f28b52;
+  color: #2a182c;
+}
+
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.container-kr {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-mesh {
+  background:
+    radial-gradient(ellipse 80% 70% at 20% 20%, rgba(242, 139, 82, 0.28), transparent 50%),
+    radial-gradient(ellipse 60% 50% at 90% 10%, rgba(175, 142, 177, 0.35), transparent 45%),
+    #2a182c;
+}
+
+@media (min-width: 768px) {
+  .container-kr {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-kr {
+    padding-inline: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

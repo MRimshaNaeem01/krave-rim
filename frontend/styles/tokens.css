@@ -1,0 +1,56 @@
+:root {
+  --plum: #56345c;
+  --brand: #774d78;
+  --lilac: #af8eb1;
+  --lilac-soft: #f0e8f1;
+  --coral: #f28b52;
+  --peach: #fff0e6;
+  --orange: #e97b3d;
+  --mint: #dcebe5;
+  --mint-deep: #557d6d;
+  --night: #2a182c;
+  --cream: #fff6ee;
+  --canvas: #f8f5f7;
+  --surface: #ffffff;
+  --ink: #302631;
+  --ink-2: #756c76;
+  --ink-3: #a39aa3;
+  --line: #ece6eb;
+  --ok: #25845b;
+  --warn: #d99a35;
+  --danger: #d84e55;
+  --info: #477eab;
+  --shadow: 0 8px 28px rgba(48, 38, 49, 0.06);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --header: 72px;
+}
+
+@theme inline {
+  --color-plum: var(--plum);
+  --color-brand: var(--brand);
+  --color-lilac: var(--lilac);
+  --color-lilac-soft: var(--lilac-soft);
+  --color-coral: var(--coral);
+  --color-peach: var(--peach);
+  --color-orange: var(--orange);
+  --color-mint: var(--mint);
+  --color-mint-deep: var(--mint-deep);
+  --color-night: var(--night);
+  --color-cream: var(--cream);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+  --shadow-card: var(--shadow);
+}
