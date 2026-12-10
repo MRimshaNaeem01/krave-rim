@@ -1,12 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 export type MenuItemDocument = HydratedDocument<MenuItem>;
 
 @Schema({ timestamps: true })
 export class MenuItem {
-  @Prop({ type: Types.ObjectId, ref: 'Restaurant', required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Restaurant', required: true, index: true })
   restaurantId: Types.ObjectId;
-  @Prop({ type: Types.ObjectId, ref: 'Category', required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Category', required: true, index: true })
   categoryId: Types.ObjectId;
   @Prop({ required: true, trim: true }) name: string;
   @Prop({ default: '' }) description: string;

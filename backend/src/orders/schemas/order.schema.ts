@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 export type OrderDocument = HydratedDocument<Order>;
 
 export enum OrderStatus {
@@ -18,7 +18,7 @@ export enum PaymentStatus { PENDING = 'PENDING', PAID = 'PAID', FAILED = 'FAILED
 
 @Schema({ _id: false })
 class OrderItem {
-  @Prop({ type: Types.ObjectId, ref: 'MenuItem', required: true }) menuItemId: Types.ObjectId;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'MenuItem', required: true }) menuItemId: Types.ObjectId;
   @Prop({ required: true }) name: string;
   @Prop({ required: true }) price: number;
   @Prop({ required: true }) quantity: number;
@@ -48,9 +48,9 @@ class RestaurantSnapshot {
 @Schema({ timestamps: true })
 export class Order {
   @Prop({ required: true, unique: true, index: true }) orderNumber: string;
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true }) customerId: Types.ObjectId;
-  @Prop({ type: Types.ObjectId, ref: 'Restaurant', required: true, index: true }) restaurantId: Types.ObjectId;
-  @Prop({ type: Types.ObjectId, ref: 'User', default: null, index: true }) riderId: Types.ObjectId | null;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', required: true, index: true }) customerId: Types.ObjectId;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Restaurant', required: true, index: true }) restaurantId: Types.ObjectId;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', default: null, index: true }) riderId: Types.ObjectId | null;
   @Prop({ type: [OrderItem], required: true }) items: OrderItem[];
   @Prop({ required: true }) subtotal: number;
   @Prop({ default: 0 }) discount: number;

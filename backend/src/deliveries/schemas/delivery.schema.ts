@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 export type DeliveryDocument = HydratedDocument<Delivery>;
 
 export enum DeliveryStatus {
@@ -12,11 +12,11 @@ export enum DeliveryStatus {
 
 @Schema({ timestamps: true })
 export class Delivery {
-  @Prop({ type: Types.ObjectId, ref: 'Order', required: true, unique: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Order', required: true, unique: true, index: true })
   orderId: Types.ObjectId;
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', required: true, index: true })
   riderId: Types.ObjectId;
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', required: true })
   assignedBy: Types.ObjectId;
   @Prop({ type: Date, default: Date.now }) assignedAt: Date;
   @Prop({ type: Date, default: null }) pickedUpAt: Date | null;
