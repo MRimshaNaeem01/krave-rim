@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
+import { MenuDescriptionButton } from "@/components/ai/menu-description-dialog";
 import { formatPkr } from "@/lib/utils";
 import { api, getData, getErrorMessage } from "@/services/api";
 import type { Category, MenuItem } from "@/types/api";
@@ -94,21 +95,27 @@ export default function MenuAdmin() {
         <div className="mt-4 grid gap-2">
           {(items.data?.data || []).map((m) => (
             <Card key={m._id}>
-              <CardBody className="flex items-center justify-between">
-                <div>
+              <CardBody className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
                   <p>{m.name}</p>
                   <p className="text-sm text-ink-2">{formatPkr(m.price)}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[12px] text-ink-3">
+                    {m.description || "No description yet"}
+                  </p>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={async () => {
-                    await api.patch(`/menu/${m._id}`, { isAvailable: !m.isAvailable });
-                    qc.invalidateQueries({ queryKey: ["menu-mine"] });
-                  }}
-                >
-                  {m.isAvailable ? "Available" : "Unavailable"}
-                </Button>
+                <div className="flex flex-wrap items-center gap-1">
+                  <MenuDescriptionButton item={m} onSaved={() => qc.invalidateQueries({ queryKey: ["menu-mine"] })} />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      await api.patch(`/menu/${m._id}`, { isAvailable: !m.isAvailable });
+                      qc.invalidateQueries({ queryKey: ["menu-mine"] });
+                    }}
+                  >
+                    {m.isAvailable ? "Available" : "Unavailable"}
+                  </Button>
+                </div>
               </CardBody>
             </Card>
           ))}

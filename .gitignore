@@ -2,9 +2,8 @@
 node_modules
 dist
 .next
-.env
-.env.local
 *.pem
 coverage
 npm-debug.log*
 .vercel
+config.bat
