@@ -13,6 +13,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { RiderProfile, RiderProfileDocument } from '../riders/schemas/rider-profile.schema';
 import { Delivery, DeliveryDocument, DeliveryStatus } from '../deliveries/schemas/delivery.schema';
 import { Counter, CounterDocument } from '../common/schemas/counter.schema';
+import { User, UserDocument } from '../users/schemas/user.schema';
 import { generateOrderNumber } from '../common/utils/order-number';
 
 const TRANSITIONS: Record<string, string[]> = {
@@ -40,6 +41,7 @@ export class OrdersService {
     @InjectModel(RiderProfile.name) private riderModel: Model<RiderProfileDocument>,
     @InjectModel(Delivery.name) private deliveryModel: Model<DeliveryDocument>,
     @InjectModel(Counter.name) private counterModel: Model<CounterDocument>,
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
     private readonly notifications: NotificationsService,
   ) {}
 
@@ -297,6 +299,8 @@ export class OrdersService {
     }
     const rider = await this.riderModel.findOne({ userId: new Types.ObjectId(riderUserId), isActive: true });
     if (!rider) throw new BadRequestException('Active rider not found');
+    const riderUser = await this.userModel.findById(riderUserId);
+    const riderName = riderUser?.fullName || 'Rider';
 
     order.riderId = new Types.ObjectId(riderUserId);
     await order.save();
@@ -307,10 +311,10 @@ export class OrdersService {
       { upsert: true, new: true },
     );
 
-    await this.recordEvent(order.id, order.orderStatus, order.orderStatus, adminUserId, 'ADMIN', `Rider assigned: ${riderUserId}`);
+    await this.recordEvent(order.id, order.orderStatus, order.orderStatus, adminUserId, 'ADMIN', `Rider assigned: ${riderName}`);
     await this.notify(riderUserId, 'Delivery assigned', `You have been assigned order ${order.orderNumber}.`, 'DELIVERY_ASSIGNED', order._id);
-    await this.notify(order.customerId.toString(), 'Rider assigned', `A rider has been assigned to your order ${order.orderNumber}.`, 'RIDER_ASSIGNED', order._id);
-    return order;
+    await this.notify(order.customerId.toString(), 'Rider assigned', `${riderName} will deliver your order ${order.orderNumber}.`, 'RIDER_ASSIGNED', order._id);
+    return this.orderModel.findById(order._id).populate('riderId', 'fullName phone');
   }
 
   async getRiderOrders(riderUserId: string) {

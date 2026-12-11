@@ -16,6 +16,7 @@ import { DeliveriesModule } from './deliveries/deliveries.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { CouponsModule } from './coupons/coupons.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ChatModule } from './chat/chat.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { SettingsModule } from './settings/settings.module';
 import { AnalyticsModule } from './analytics/analytics.module';
@@ -47,6 +48,7 @@ import { HealthController } from './health.controller';
     ReviewsModule,
     CouponsModule,
     NotificationsModule,
+    ChatModule,
     UploadsModule,
     SettingsModule,
     AnalyticsModule,

@@ -46,6 +46,12 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
     this.server?.to(this.room(userId)).emit('notifications:unread', { count });
   }
 
+  emitToUsers(userIds: string[], event: string, payload: unknown) {
+    for (const userId of new Set(userIds.filter(Boolean))) {
+      this.server?.to(this.room(userId)).emit(event, payload);
+    }
+  }
+
   private room(userId: string) {
     return `user:${userId}`;
   }

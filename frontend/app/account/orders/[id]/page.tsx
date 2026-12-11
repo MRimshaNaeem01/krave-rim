@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { OrderTimeline } from "@/components/order-timeline";
+import { OrderChatButton } from "@/components/order-chat";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/input";
@@ -33,6 +34,8 @@ export default function OrderDetailPage() {
 
   if (!order) return <p className="text-sm text-ink-2">Loading order…</p>;
 
+  const rider = order.riderId && typeof order.riderId === "object" ? order.riderId : null;
+
   return (
     <div className="grid gap-5">
       <div>
@@ -44,6 +47,22 @@ export default function OrderDetailPage() {
           <OrderTimeline order={order} />
         </CardBody>
       </Card>
+      {rider && (
+        <Card>
+          <CardBody className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-ink-3">Your rider</p>
+              <p className="mt-0.5 font-medium">{rider.fullName}</p>
+              {rider.phone && (
+                <a href={`tel:${rider.phone}`} className="text-sm text-plum hover:underline">
+                  {rider.phone}
+                </a>
+              )}
+            </div>
+            <OrderChatButton orderId={order._id} title={rider.fullName} label="Chat with rider" />
+          </CardBody>
+        </Card>
+      )}
       <Card>
         <CardBody>
           {order.items.map((i) => (

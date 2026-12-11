@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { io } from "socket.io-client";
 import { useAuthStore } from "@/store/auth-store";
 import { orderHref } from "@/lib/notifications";
-import type { NotificationItem } from "@/types/api";
+import type { ChatMessage, NotificationItem } from "@/types/api";
 
 const socketUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1").replace(/\/api\/v1\/?$/, "");
 
@@ -54,6 +54,10 @@ export function RealtimeNotifications() {
 
     socket.on("notifications:unread", () => {
       qc.invalidateQueries({ queryKey: ["notifications-unread"] });
+    });
+
+    socket.on("chat:message", (m: ChatMessage) => {
+      qc.invalidateQueries({ queryKey: ["chat", String(m.orderId)] });
     });
 
     return () => {

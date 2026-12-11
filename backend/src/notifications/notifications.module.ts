@@ -13,6 +13,6 @@ import { NotificationsGateway } from './notifications.gateway';
   ],
   providers: [NotificationsService, NotificationsGateway],
   controllers: [NotificationsController],
-  exports: [NotificationsService, MongooseModule],
+  exports: [NotificationsService, NotificationsGateway, MongooseModule],
 })
 export class NotificationsModule {}

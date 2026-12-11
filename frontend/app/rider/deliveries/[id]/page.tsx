@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { OrderTimeline } from "@/components/order-timeline";
+import { OrderChatButton } from "@/components/order-chat";
 import { Button } from "@/components/ui/button";
 import { api, getData, getErrorMessage } from "@/services/api";
 import type { Order, OrderStatus, User } from "@/types/api";
@@ -40,6 +41,15 @@ export default function RiderDeliveryDetail() {
         </p>
         {customer?.phone && <p className="mt-2">Customer phone: {customer.phone}</p>}
       </div>
+      {customer?.fullName && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface p-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-ink-3">Customer</p>
+            <p className="mt-0.5 font-medium">{customer.fullName}</p>
+          </div>
+          <OrderChatButton orderId={order._id} title={customer.fullName} label="Chat with customer" />
+        </div>
+      )}
       <OrderTimeline order={order} />
       <div className="grid gap-2">
         {order.orderStatus === "READY_FOR_PICKUP" && (

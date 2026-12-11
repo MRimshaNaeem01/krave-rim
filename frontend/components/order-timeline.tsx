@@ -13,6 +13,10 @@ export function OrderTimeline({ order }: { order: Order }) {
     );
   }
   const idx = ORDER_STEPS.findIndex((s) => s.key === order.orderStatus);
+  const rider = order.riderId && typeof order.riderId === "object" ? order.riderId : null;
+  const riderName = rider?.fullName || "Rider";
+  const displayNote = (note?: string) =>
+    note ? note.replace(/^Rider assigned:\s*[0-9a-f]{24}$/i, `Rider assigned: ${riderName}`) : "";
   return (
     <ol className="grid gap-0">
       {ORDER_STEPS.map((step, i) => {
@@ -36,7 +40,7 @@ export function OrderTimeline({ order }: { order: Order }) {
                 ?.filter((e) => e.newStatus === step.key)
                 .map((e) => (
                   <p key={e._id} className="text-xs text-ink-2">
-                    {new Date(e.createdAt).toLocaleString()} {e.note ? `· ${e.note}` : ""}
+                    {new Date(e.createdAt).toLocaleString()} {e.note ? `· ${displayNote(e.note)}` : ""}
                   </p>
                 ))}
             </div>

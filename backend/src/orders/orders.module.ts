@@ -14,6 +14,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { RiderProfile, RiderProfileSchema } from '../riders/schemas/rider-profile.schema';
 import { Delivery, DeliverySchema } from '../deliveries/schemas/delivery.schema';
 import { Counter, CounterSchema } from '../common/schemas/counter.schema';
+import { User, UserSchema } from '../users/schemas/user.schema';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { Counter, CounterSchema } from '../common/schemas/counter.schema';
       { name: RiderProfile.name, schema: RiderProfileSchema },
       { name: Delivery.name, schema: DeliverySchema },
       { name: Counter.name, schema: CounterSchema },
+      { name: User.name, schema: UserSchema },
     ]),
   ],
   providers: [OrdersService],

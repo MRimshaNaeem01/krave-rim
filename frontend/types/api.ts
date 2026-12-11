@@ -163,6 +163,16 @@ export type NotificationItem = {
   createdAt: string;
 };
 
+export type ChatMessage = {
+  _id: string;
+  orderId: string;
+  senderId: string;
+  senderRole: Role;
+  senderName: string;
+  body: string;
+  createdAt: string;
+};
+
 export type Review = {
   _id: string;
   rating: number;
