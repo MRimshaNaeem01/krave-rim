@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/restaurants", label: "Eat" },
+  { href: "/kravemate", label: "KraveMate" },
   { href: "/search", label: "Deals" },
   { href: "/about", label: "Our story" },
   { href: "/help", label: "Help" },

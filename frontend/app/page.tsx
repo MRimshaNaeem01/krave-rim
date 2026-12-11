@@ -3,15 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, MapPin, Search } from "lucide-react";
+import { ArrowRight, MapPin, Search, Sparkles } from "lucide-react";
 import { CustomerShell } from "@/components/layout/customer-shell";
+import { AiFoodCard } from "@/components/ai/ai-food-card";
 import { RestaurantCard } from "@/components/restaurant-card";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/skeleton";
 import { CATEGORIES, CITY } from "@/constants/brand";
 import { formatPkr } from "@/lib/utils";
 import { getData } from "@/services/api";
-import type { PublicSettings, Restaurant } from "@/types/api";
+import type { PublicSettings, Restaurant, AiRecommendationResult } from "@/types/api";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -26,8 +27,13 @@ export default function HomePage() {
     queryKey: ["settings-public"],
     queryFn: () => getData<PublicSettings>("/settings/public"),
   });
+  const recommendations = useQuery({
+    queryKey: ["ai-recommendations-home"],
+    queryFn: () => getData<AiRecommendationResult>("/ai/recommendations", { limit: 6 }),
+  });
 
   const featured = restaurants.data?.data || [];
+  const recommended = recommendations.data?.data.items || [];
 
   return (
     <CustomerShell>
@@ -95,6 +101,65 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <section className="container-kr pt-8">
+          <div className="relative overflow-hidden rounded-[24px] bg-plum p-6 text-white sm:p-8">
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-coral/20 blur-2xl" aria-hidden />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-xl">
+                <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-coral">
+                  <Sparkles className="h-4 w-4" /> Meet KraveMate
+                </p>
+                <h2 className="mt-2 font-display text-[26px] font-semibold leading-tight sm:text-[30px]">
+                  Not sure what to eat? Just ask.
+                </h2>
+                <p className="mt-2 text-sm text-white/75">
+                  English, Urdu or Roman Urdu. Get live dishes, budget meals for the whole table and a
+                  one-tap reorder of your old favourites.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Link href="/kravemate">
+                  <Button variant="coral" size="lg">
+                    Chat with KraveMate <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {(recommendations.isLoading || recommended.length > 0) && (
+          <section className="container-kr pt-10">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">Picked for you</p>
+                <h2 className="font-display text-[26px] font-semibold">
+                  {recommendations.data?.data.personalized ? "From your usual kitchens" : "Popular around you"}
+                </h2>
+              </div>
+              <Link href="/kravemate" className="inline-flex items-center gap-1 text-sm font-semibold text-night">
+                Ask KraveMate <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            {recommendations.isLoading ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={i} className="h-72" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {recommended.map((item) => (
+                  <AiFoodCard key={item.menuItemId} item={item} />
+                ))}
+              </div>
+            )}
+            {recommendations.data?.data.message && (
+              <p className="mt-3 text-[12px] text-ink-3">{recommendations.data.data.message}</p>
+            )}
+          </section>
+        )}
 
         <section className="container-kr py-12">
           <div className="mb-5 flex items-end justify-between">

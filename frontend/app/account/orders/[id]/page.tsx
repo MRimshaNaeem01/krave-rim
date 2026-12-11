@@ -6,12 +6,12 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { OrderTimeline } from "@/components/order-timeline";
 import { OrderChatButton } from "@/components/order-chat";
+import { SmartReorderButton } from "@/components/ai/smart-reorder-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/input";
-import { formatPkr, idOf } from "@/lib/utils";
+import { formatPkr } from "@/lib/utils";
 import { api, getData, getErrorMessage } from "@/services/api";
-import { useCartStore } from "@/store/cart-store";
 import type { Order } from "@/types/api";
 
 export default function OrderDetailPage() {
@@ -20,7 +20,6 @@ export default function OrderDetailPage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const orderQ = useQuery({ queryKey: ["order", id], queryFn: () => getData<Order>(`/orders/${id}`) });
-  const replaceAndAdd = useCartStore((s) => s.replaceAndAdd);
   const order = orderQ.data?.data;
 
   const cancel = useMutation({
@@ -104,25 +103,7 @@ export default function OrderDetailPage() {
           </Button>
         </form>
       )}
-      <Button
-        variant="outline"
-        onClick={() => {
-          const restId = idOf(order.restaurantId);
-          order.items.forEach((item, idx) => {
-            const payload = {
-              id: restId,
-              name: order.restaurantSnapshot.name,
-              slug: order.restaurantSnapshot.slug,
-              minimumOrderAmount: 0,
-            };
-            if (idx === 0) replaceAndAdd(payload, { menuItemId: idOf(item.menuItemId), name: item.name, price: item.price, image: item.image }, item.quantity);
-            else useCartStore.getState().addItem(payload, { menuItemId: idOf(item.menuItemId), name: item.name, price: item.price, image: item.image }, item.quantity);
-          });
-          toast.success("Items added to cart");
-        }}
-      >
-        Reorder
-      </Button>
+      <SmartReorderButton orderId={order._id} label="Reorder with live prices" size="md" />
     </div>
   );
 }
