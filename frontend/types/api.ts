@@ -215,3 +215,171 @@ export type DeliveryZone = {
   deliveryFee: number;
   isActive: boolean;
 };
+
+export type AiLanguage = "en" | "ur" | "roman-ur";
+export type AiMealType = "breakfast" | "lunch" | "dinner" | "snack" | "any";
+export type AiIntent = "food-search" | "meal-plan" | "reorder" | "recommendation" | "greeting" | "help";
+
+export type AiFoodItem = {
+  menuItemId: string;
+  name: string;
+  description: string;
+  price: number;
+  image: string | null;
+  categoryName: string;
+  restaurantId: string;
+  restaurantName: string;
+  restaurantSlug: string;
+  restaurantMinimumOrder: number;
+  restaurantPreparationTime: number;
+  cuisineTypes: string[];
+  averageRating: number;
+  totalReviews: number;
+  isAvailable: boolean;
+  restaurantIsOpen: boolean;
+  reason?: string;
+  orderCount?: number;
+};
+
+export type AiRecommendationResult = {
+  items: AiFoodItem[];
+  personalized: boolean;
+  message: string;
+};
+
+export type AiMealPlanItem = {
+  menuItemId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image: string | null;
+  lineTotal: number;
+};
+
+export type AiMealPlan = {
+  restaurantId: string;
+  restaurantName: string;
+  restaurantSlug: string;
+  restaurantMinimumOrder: number;
+  restaurantPreparationTime: number;
+  averageRating: number;
+  items: AiMealPlanItem[];
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  total: number;
+  remainingBudget: number;
+  people: number;
+  peopleCovered: number;
+  mealType: AiMealType;
+  feasible: boolean;
+  couponCode: string | null;
+  notes: string[];
+};
+
+export type AiMealPlannerResult = {
+  plans: AiMealPlan[];
+  alternatives: AiMealPlan[];
+  message: string;
+  language: AiLanguage;
+  requirements: {
+    budget: number;
+    people: number;
+    mealType: AiMealType;
+    preference?: string;
+    cuisine?: string;
+  };
+};
+
+export type AiQuery = {
+  original: string;
+  normalized: string;
+  language: AiLanguage;
+  intent: AiIntent;
+  budget?: number;
+  people?: number;
+  mealType: AiMealType;
+  categories: string[];
+  cuisine?: string;
+  spice?: "spicy" | "mild";
+  keywords: string[];
+  affordable: boolean;
+  wantsDifferent: boolean;
+};
+
+export type AiChatResult = {
+  reply: string;
+  language: AiLanguage;
+  intent: AiIntent;
+  query: AiQuery;
+  items: AiFoodItem[];
+  mealPlan?: AiMealPlannerResult;
+  reorder?: AiReorderPreview;
+  suggestions: string[];
+  usedProvider: boolean;
+};
+
+export type AiChatHistoryMessage = {
+  _id: string;
+  role: "user" | "assistant";
+  content: string;
+  language: AiLanguage;
+  intent: AiIntent;
+  items: {
+    menuItemId: string;
+    name: string;
+    price: number;
+    image: string | null;
+    restaurantId: string;
+    restaurantName: string;
+    restaurantSlug: string;
+    restaurantMinimumOrder: number;
+  }[];
+  createdAt: string;
+};
+
+export type AiReorderItem = {
+  menuItemId: string;
+  name: string;
+  previousPrice: number;
+  currentPrice: number | null;
+  priceChanged: boolean;
+  quantity: number;
+  image: string | null;
+  isAvailable: boolean;
+  isOnMenu: boolean;
+};
+
+export type AiReorderPreview = {
+  orderId: string;
+  orderNumber: string;
+  orderedAt: string;
+  orderStatus: string;
+  restaurantId: string;
+  restaurantName: string;
+  restaurantSlug: string;
+  restaurantMinimumOrder: number;
+  restaurantOpen: boolean;
+  restaurantApproved: boolean;
+  items: AiReorderItem[];
+  unavailableItems: AiReorderItem[];
+  availableSubtotal: number;
+  deliveryFee: number;
+  estimatedTotal: number;
+  canReorder: boolean;
+  message: string;
+};
+
+export type AiReorderHistory = {
+  orders: AiReorderPreview[];
+  message: string;
+};
+
+export type AiMenuDescriptionResult = {
+  menuItemId: string;
+  itemName: string;
+  language: AiLanguage;
+  variants: { style: "short" | "detailed"; text: string }[];
+  usedProvider: boolean;
+  disclaimer: string;
+};
