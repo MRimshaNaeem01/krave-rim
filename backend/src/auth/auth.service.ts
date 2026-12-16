@@ -6,6 +6,7 @@ import * as argon2 from 'argon2';
 import { Model } from 'mongoose';
 import { Role } from '../common/utils/roles.enum';
 import { User, UserDocument } from '../users/schemas/user.schema';
+import { RiderProfile, RiderProfileDocument } from '../riders/schemas/rider-profile.schema';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 
 export interface AuthTokens {
@@ -17,6 +18,7 @@ export interface AuthTokens {
 export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(RiderProfile.name) private riderProfileModel: Model<RiderProfileDocument>,
     private jwt: JwtService,
     private config: ConfigService,
   ) {}
@@ -26,7 +28,7 @@ export class AuthService {
     if (existing) throw new ConflictException('Email is already registered');
 
     const role = dto.role ?? Role.CUSTOMER;
-    if (![Role.CUSTOMER, Role.RESTAURANT].includes(role as any)) {
+    if (![Role.CUSTOMER, Role.RESTAURANT, Role.RIDER].includes(role as Role)) {
       throw new BadRequestException('Invalid role for registration');
     }
 
@@ -40,6 +42,17 @@ export class AuthService {
       isActive: true,
       isVerified: false,
     });
+
+    if (role === Role.RIDER) {
+      await this.riderProfileModel.create({
+        userId: user._id,
+        phone: dto.phone,
+        vehicleType: 'Bike',
+        vehicleNumber: '',
+        isAvailable: true,
+        isActive: true,
+      });
+    }
 
     const tokens = await this.issueTokens(user);
     await this.storeRefreshToken(user.id, tokens.refreshToken);

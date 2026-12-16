@@ -22,10 +22,16 @@ export class RegisterDto {
   @MinLength(8)
   password: string;
 
-  @ApiPropertyOptional({ enum: [Role.CUSTOMER, Role.RESTAURANT], default: Role.CUSTOMER })
+  @ApiPropertyOptional({
+    enum: [Role.CUSTOMER, Role.RESTAURANT, Role.RIDER],
+    default: Role.CUSTOMER,
+    description: 'Public signup supports customer, restaurant owner, and rider accounts.',
+  })
   @IsOptional()
-  @IsEnum([Role.CUSTOMER, Role.RESTAURANT], { message: 'Role must be CUSTOMER or RESTAURANT' })
-  role?: Role.CUSTOMER | Role.RESTAURANT;
+  @IsEnum([Role.CUSTOMER, Role.RESTAURANT, Role.RIDER], {
+    message: 'Role must be CUSTOMER, RESTAURANT, or RIDER',
+  })
+  role?: Role.CUSTOMER | Role.RESTAURANT | Role.RIDER;
 }
 
 export class LoginDto {

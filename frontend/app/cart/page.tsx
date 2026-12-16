@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { CustomerShell } from "@/components/layout/customer-shell";
 import { Button } from "@/components/ui/button";
+import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/skeleton";
 import { formatPkr } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
-import { useQuery } from "@tanstack/react-query";
 import { getData } from "@/services/api";
 import type { PublicSettings } from "@/types/api";
 
@@ -17,6 +19,7 @@ export default function CartPage() {
   const min = useCartStore((s) => s.minimumOrderAmount);
   const setQty = useCartStore((s) => s.setQty);
   const remove = useCartStore((s) => s.remove);
+  const clear = useCartStore((s) => s.clear);
   const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
   const settings = useQuery({
     queryKey: ["settings-public"],
@@ -26,72 +29,93 @@ export default function CartPage() {
   const freeAt = settings.data?.data.freeDeliveryThreshold ?? 0;
   const fee = freeAt && subtotal >= freeAt ? 0 : delivery;
   const belowMin = subtotal < min;
+  const total = subtotal + fee;
 
   return (
     <CustomerShell>
-      <main className="container-kr max-w-3xl py-8">
-        <h1 className="font-display text-[28px] font-semibold">Cart</h1>
-        {!items.length ? (
-          <div className="mt-6">
-            <EmptyState title="Your cart is empty" description="Add dishes from one restaurant." action={<Link href="/restaurants"><Button>Browse restaurants</Button></Link>} />
+      <main className="container-kr max-w-5xl py-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">Your order</p>
+            <h1 className="font-display text-[30px] font-semibold">Cart</h1>
+            {name && <p className="mt-1 text-sm text-ink-2">From <Link href={slug ? `/restaurants/${slug}` : "/restaurants"} className="font-medium text-brand hover:underline">{name}</Link></p>}
           </div>
+          {items.length > 0 && (
+            <button onClick={clear} className="text-sm font-medium text-ink-3 hover:text-danger">Clear cart</button>
+          )}
+        </div>
+
+        {!items.length ? (
+          <EmptyState
+            title="Your cart is empty"
+            description="Add something tasty from a nearby kitchen."
+            action={<Link href="/restaurants"><Button variant="coral">Browse restaurants</Button></Link>}
+          />
         ) : (
-          <>
-            <p className="mt-2 text-sm text-ink-2">
-              Ordering from{" "}
-              <Link href={`/restaurants/${slug}`} className="text-brand">
-                {name}
-              </Link>
-            </p>
-            <div className="mt-5 grid gap-3">
-              {items.map((i) => (
-                <div key={i.menuItemId} className="flex items-center gap-3 rounded-[16px] border border-line bg-surface p-4">
-                  <div className="flex-1">
-                    <p className="font-medium">{i.name}</p>
-                    <p className="text-sm tabular text-ink-2">{formatPkr(i.price)}</p>
+          <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+            <Card>
+              <CardBody className="p-0">
+                <ul className="divide-y divide-line">
+                  {items.map((i) => (
+                    <li key={i.menuItemId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="font-medium text-ink">{i.name}</p>
+                        <p className="mt-0.5 text-sm text-ink-2 tabular">{formatPkr(i.price)} each</p>
+                      </div>
+                      <div className="flex items-center justify-between gap-4 sm:justify-end">
+                        <div className="inline-flex items-center rounded-full border border-line bg-canvas">
+                          <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-ink-2 hover:bg-lilac-soft" onClick={() => setQty(i.menuItemId, Math.max(0, i.quantity - 1))} aria-label={`Decrease ${i.name}`}>
+                            <Minus className="h-4 w-4" />
+                          </button>
+                          <span className="w-8 text-center text-sm font-semibold tabular">{i.quantity}</span>
+                          <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-ink-2 hover:bg-lilac-soft" onClick={() => setQty(i.menuItemId, i.quantity + 1)} aria-label={`Increase ${i.name}`}>
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        </div>
+                        <p className="w-24 text-right font-semibold tabular">{formatPkr(i.price * i.quantity)}</p>
+                        <button type="button" onClick={() => remove(i.menuItemId)} className="grid h-9 w-9 place-items-center rounded-full text-ink-3 hover:bg-[#FDECEC] hover:text-danger" aria-label={`Remove ${i.name}`}>
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CardBody>
+            </Card>
+
+            <div className="space-y-4">
+              <Card>
+                <CardBody>
+                  <h2 className="font-display text-lg font-semibold">Order summary</h2>
+                  <div className="mt-4 space-y-2 text-sm">
+                    <div className="flex justify-between"><span className="text-ink-2">Subtotal</span><span className="tabular">{formatPkr(subtotal)}</span></div>
+                    <div className="flex justify-between">
+                      <span className="text-ink-2">Delivery fee</span>
+                      <span className="tabular">{fee === 0 ? <span className="font-medium text-ok">Free</span> : formatPkr(fee)}</span>
+                    </div>
+                    {freeAt > 0 && fee > 0 && <p className="text-[12px] text-ink-3">Free delivery on orders over {formatPkr(freeAt)}.</p>}
+                    <div className="border-t border-line pt-3 flex justify-between font-semibold text-[15px]">
+                      <span>Estimated total</span><span className="tabular">{formatPkr(total)}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button size="icon" variant="outline" onClick={() => setQty(i.menuItemId, i.quantity - 1)}>
-                      −
-                    </Button>
-                    <span className="w-6 text-center text-sm">{i.quantity}</span>
-                    <Button size="icon" variant="outline" onClick={() => setQty(i.menuItemId, i.quantity + 1)}>
-                      +
-                    </Button>
-                  </div>
-                  <button className="text-xs text-danger" onClick={() => remove(i.menuItemId)}>
-                    Remove
-                  </button>
-                </div>
-              ))}
+                  <p className="mt-3 text-[12px] text-ink-3">Final total, delivery fee, and any discount are confirmed by the server at checkout.</p>
+                  {belowMin && (
+                    <div className="mt-4 rounded-[12px] bg-[#FFF6E5] px-3 py-2.5 text-sm text-[#8A5A00]">
+                      Minimum order for this restaurant is {formatPkr(min)}. Add {formatPkr(min - subtotal)} more to continue.
+                    </div>
+                  )}
+                  <Link href="/checkout" className="mt-4 block">
+                    <Button className="w-full" variant="coral" disabled={belowMin}>Proceed to checkout</Button>
+                  </Link>
+                  <Link href={slug ? `/restaurants/${slug}` : "/restaurants"} className="mt-2 block">
+                    <Button className="w-full" variant="ghost">Add more items</Button>
+                  </Link>
+                </CardBody>
+              </Card>
             </div>
-            <div className="mt-6 rounded-[16px] border border-line bg-surface p-5 text-sm">
-              <Link href="/restaurants" className="text-sm text-brand">
-                Continue shopping
-              </Link>
-              <Row label="Subtotal" value={formatPkr(subtotal)} />
-              <Row label="Delivery" value={formatPkr(fee)} />
-              <Row label="Estimated total" value={formatPkr(subtotal + fee)} bold />
-              <p className="mt-2 text-xs text-ink-2">Final prices are calculated by the backend at checkout.</p>
-              {belowMin && <p className="mt-2 text-sm text-warn">Minimum order is {formatPkr(min)}.</p>}
-              <Link href="/checkout">
-                <Button className="mt-4 w-full" disabled={belowMin}>
-                  Checkout (COD)
-                </Button>
-              </Link>
-            </div>
-          </>
+          </div>
         )}
       </main>
     </CustomerShell>
-  );
-}
-
-function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
-  return (
-    <div className={`flex justify-between py-1 tabular ${bold ? "font-semibold" : "text-ink-2"}`}>
-      <span>{label}</span>
-      <span>{value}</span>
-    </div>
   );
 }

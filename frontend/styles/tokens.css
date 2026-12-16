@@ -1,26 +1,28 @@
 :root {
+  /* KraveRim brand */
   --plum: #56345c;
   --brand: #774d78;
   --lilac: #af8eb1;
-  --lilac-soft: #f0e8f1;
+  --lilac-soft: #f3edf4;
   --coral: #f28b52;
-  --peach: #fff0e6;
-  --orange: #e97b3d;
+  --peach: #fff1ea;
+  --orange: #e07a40;
   --mint: #dcebe5;
-  --mint-deep: #557d6d;
+  --mint-deep: #4f7667;
   --night: #2a182c;
-  --cream: #fff6ee;
+  --cream: #fff9f3;
   --canvas: #f8f5f7;
   --surface: #ffffff;
   --ink: #302631;
   --ink-2: #756c76;
-  --ink-3: #a39aa3;
+  --ink-3: #9a929a;
   --line: #ece6eb;
   --ok: #25845b;
   --warn: #d99a35;
   --danger: #d84e55;
   --info: #477eab;
-  --shadow: 0 8px 28px rgba(48, 38, 49, 0.06);
+  --shadow: 0 8px 24px rgba(48, 38, 49, 0.06);
+  --shadow-lg: 0 16px 40px rgba(42, 24, 44, 0.1);
   --radius: 16px;
   --radius-sm: 12px;
   --header: 72px;
@@ -48,7 +50,7 @@
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-info: var(--info);
-  --color-background: var(--cream);
+  --color-background: var(--canvas);
   --color-foreground: var(--ink);
   --font-sans: var(--font-inter);
   --font-display: var(--font-fraunces);

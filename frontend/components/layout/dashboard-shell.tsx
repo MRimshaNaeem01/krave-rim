@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
+import { ChevronRight, LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { AuthGuard } from "@/components/guard";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import type { Role } from "@/types/api";
@@ -11,13 +12,21 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth-store";
 import { api } from "@/services/api";
 import { Logo } from "@/components/brand/logo";
+import { Avatar } from "@/components/ui/avatar";
 
 const accents: Record<string, string> = {
-  Customer: "bg-cream",
+  "My account": "bg-cream",
   Restaurant: "bg-canvas",
-  Rider: "bg-mint/40",
+  Rider: "bg-mint/20",
   Admin: "bg-canvas",
 };
+
+function notifFor(role?: Role) {
+  if (role === "ADMIN") return "/admin/notifications";
+  if (role === "RESTAURANT") return "/restaurant/notifications";
+  if (role === "RIDER") return "/rider/notifications";
+  return "/account/notifications";
+}
 
 export function DashboardShell({
   roles,
@@ -43,98 +52,76 @@ export function DashboardShell({
       /* ignore */
     }
     clear();
+    toast.success("You have been logged out.");
     router.push("/login");
   }
 
   const rider = title === "Rider";
-  const notificationsHref =
-    title === "Customer"
-      ? "/account/notifications"
-      : title === "Restaurant"
-        ? "/restaurant/notifications"
-        : title === "Rider"
-          ? "/rider/notifications"
-          : "/admin/notifications";
+  const notifHref = notifFor(user?.role);
+  const active = nav.find((n) => (n.href === pathname ? true : n.href !== nav[0]?.href && pathname.startsWith(n.href))) || nav[0];
 
   return (
     <AuthGuard roles={roles}>
       <div className={cn("min-h-screen", accents[title] || "bg-canvas")}>
-        <div className="flex min-h-screen">
-          <aside className="hidden w-[240px] shrink-0 border-r border-line bg-surface md:flex md:flex-col">
-            <Link href="/" className="block px-5 py-5">
-              <Logo />
-              <p className="mt-1 text-[11px] text-ink-3">{title} desk</p>
-            </Link>
-            <nav className="flex-1 px-3 py-2">
-              {nav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "mb-1 block rounded-[12px] px-3 py-2.5 text-sm text-ink-2 hover:bg-lilac-soft hover:text-plum",
-                    pathname === item.href && "bg-lilac-soft font-medium text-plum",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-            <button onClick={logout} className="m-3 flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-sm text-ink-2 hover:bg-cream">
-              <LogOut className="h-4 w-4" /> Logout
+        <div className="container-kr flex items-center justify-between py-3">
+          <div className="flex items-center gap-3">
+            <button className="rounded-full p-2 hover:bg-surface lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"}>
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-          </aside>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/90 px-4 backdrop-blur">
-              <button className="rounded-[10px] p-2 md:hidden" onClick={() => setOpen(true)} aria-label="Open navigation">
-                <Menu className="h-5 w-5" />
-              </button>
-              <p className="font-display text-sm font-semibold md:hidden">{title}</p>
-              <div className="ml-auto flex items-center gap-3 text-sm">
-                <NotificationBell href={notificationsHref} className="rounded-[10px] p-2 hover:bg-cream [&>svg]:h-4 [&>svg]:w-4" />
-                <span className="hidden text-ink-2 sm:inline">{user?.fullName}</span>
-              </div>
-            </header>
-            {open && (
-              <div className="fixed inset-0 z-50 md:hidden">
-                <button className="absolute inset-0 bg-ink/40" aria-label="Close" onClick={() => setOpen(false)} />
-                <div className="absolute inset-y-0 left-0 w-72 bg-surface p-4">
-                  <div className="mb-4 flex items-center justify-between">
-                    <p className="font-display font-semibold">{title}</p>
-                    <button onClick={() => setOpen(false)} aria-label="Close">
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-                  {nav.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className="block rounded-[12px] px-3 py-3 text-sm"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-            <main className={cn("flex-1 px-4 py-6 md:px-8", rider && "pb-24")}>{children}</main>
-            {rider && (
-              <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-                {nav.slice(0, 3).map((item) => (
+            <Logo />
+          </div>
+          <div className="flex items-center gap-2">
+            <NotificationBell href={notifHref} />
+            <div className="hidden items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 sm:flex">
+              <Avatar name={user?.fullName} src={user?.profileImage} size="sm" />
+              <span className="max-w-[140px] truncate text-sm font-medium">{user?.fullName}</span>
+            </div>
+            <button onClick={logout} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-2 hover:bg-lilac-soft hover:text-ink">
+              <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Log out</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mx-auto flex max-w-[1200px] gap-6 px-4 pb-12">
+          <aside className={cn("w-60 shrink-0 lg:block", open ? "fixed inset-x-4 top-[72px] z-30 rounded-[20px] border border-line bg-surface p-3 shadow-[var(--shadow-lg)]" : "hidden")}>
+            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">{title}</p>
+            <nav className="grid gap-1" aria-label={`${title} navigation`}>
+              {nav.map((item) => {
+                const activeItem = item.href === nav[0].href ? pathname === item.href : pathname.startsWith(item.href);
+                return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={() => setOpen(false)}
                     className={cn(
-                      "flex min-h-12 items-center justify-center text-xs",
-                      pathname === item.href ? "font-semibold text-plum" : "text-ink-3",
+                      "flex items-center justify-between rounded-[12px] px-3 py-2.5 text-sm transition",
+                      activeItem ? "bg-plum font-semibold text-white shadow-[0_8px_18px_rgba(86,52,92,0.18)]" : "text-ink-2 hover:bg-surface hover:text-ink",
                     )}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {activeItem && <ChevronRight className="h-4 w-4 opacity-80" />}
                   </Link>
-                ))}
-              </nav>
+                );
+              })}
+            </nav>
+            <div className="mt-4 border-t border-line px-3 pt-4 sm:hidden">
+              <p className="truncate text-sm font-medium">{user?.fullName}</p>
+              <p className="truncate text-xs text-ink-3">{user?.email}</p>
+            </div>
+          </aside>
+
+          <main className={cn("min-w-0 flex-1", rider && "max-w-2xl")}>
+            {active && (
+              <div className="mb-4 flex items-center gap-2 text-xs text-ink-3">
+                <span>{title}</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+                <span className="font-medium text-ink-2">{active.label}</span>
+              </div>
             )}
-          </div>
+            <div className={cn("rounded-[24px] border border-line bg-surface p-4 shadow-[var(--shadow)] sm:p-6", rider && "p-4 sm:p-5")}>
+              {children}
+            </div>
+          </main>
         </div>
       </div>
     </AuthGuard>

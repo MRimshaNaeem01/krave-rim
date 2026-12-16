@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { Input, Label } from "@/components/ui/input";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { MenuDescriptionButton } from "@/components/ai/menu-description-dialog";
 import { formatPkr } from "@/lib/utils";
 import { api, getData, getErrorMessage } from "@/services/api";
@@ -16,109 +17,101 @@ export default function MenuAdmin() {
   const cats = useQuery({ queryKey: ["cats-mine"], queryFn: () => getData<Category[]>("/categories/mine") });
   const items = useQuery({ queryKey: ["menu-mine"], queryFn: () => getData<MenuItem[]>("/menu/mine") });
   const [catName, setCatName] = useState("");
-  const [item, setItem] = useState({ categoryId: "", name: "", description: "", price: 0 });
+  const [item, setItem] = useState({ categoryId: "", name: "", description: "", price: "" });
 
   const addCat = useMutation({
-    mutationFn: () => api.post("/categories", { name: catName }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["cats-mine"] });
-      setCatName("");
-    },
+    mutationFn: () => api.post("/categories", { name: catName.trim() }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["cats-mine"] }); setCatName(""); toast.success("Category added."); },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
   const addItem = useMutation({
     mutationFn: () => api.post("/menu", { ...item, price: Number(item.price) }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["menu-mine"] });
-      toast.success("Item added");
-    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["menu-mine"] }); setItem({ categoryId: item.categoryId, name: "", description: "", price: "" }); toast.success("Menu item added."); },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <div>
-        <h1 className="font-display text-[26px] font-semibold">Menu</h1>
-        <form
-          className="mt-4 flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            addCat.mutate();
-          }}
-        >
-          <Input placeholder="New category" value={catName} onChange={(e) => setCatName(e.target.value)} />
-          <Button type="submit">Add</Button>
-        </form>
-        <div className="mt-4 grid gap-2">
-          {(cats.data?.data || []).map((c) => (
-            <Card key={c._id}>
-              <CardBody className="flex items-center justify-between">
-                <span>{c.name}</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={async () => {
-                    await api.delete(`/categories/${c._id}`);
-                    qc.invalidateQueries({ queryKey: ["cats-mine"] });
-                  }}
-                >
-                  Deactivate
-                </Button>
-              </CardBody>
-            </Card>
-          ))}
+    <div>
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">Restaurant</p>
+      <h1 className="font-display text-[28px] font-semibold">Menu & categories</h1>
+      <p className="mt-1 text-sm text-ink-2">Manage categories and menu items. Changes are saved to your live menu.</p>
+
+      <div className="mt-6 grid gap-6 xl:grid-cols-[340px_1fr]">
+        <div className="space-y-5">
+          <Card>
+            <CardBody>
+              <h2 className="font-display text-lg font-semibold">Categories</h2>
+              <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (catName.trim()) addCat.mutate(); }}>
+                <Input placeholder="e.g. Burgers" value={catName} onChange={(e) => setCatName(e.target.value)} aria-label="New category name" />
+                <Button type="submit" loading={addCat.isPending} disabled={!catName.trim()}><Plus className="h-4 w-4" /> Add</Button>
+              </form>
+              <div className="mt-4 grid gap-2">
+                {(cats.data?.data || []).map((c) => (
+                  <div key={c._id} className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-canvas/50 px-3 py-2.5">
+                    <span className="text-sm font-medium text-ink">{c.name}</span>
+                    <button className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-medium text-ink-3 hover:bg-[#FDECEC] hover:text-danger" onClick={async () => { try { await api.delete(`/categories/${c._id}`); qc.invalidateQueries({ queryKey: ["cats-mine"] }); toast.success("Category deactivated."); } catch (e) { toast.error(getErrorMessage(e)); } }}>
+                      <Trash2 className="h-3.5 w-3.5" /> Remove
+                    </button>
+                  </div>
+                ))}
+                {!cats.data?.data?.length && <p className="text-sm text-ink-2">No categories yet. Add one before creating menu items.</p>}
+              </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardBody>
+              <h2 className="font-display text-lg font-semibold">Add menu item</h2>
+              <form className="mt-4 grid gap-4" onSubmit={(e) => { e.preventDefault(); addItem.mutate(); }}>
+                <Field label="Category" htmlFor="categoryId" required>
+                  <Select id="categoryId" value={item.categoryId} onChange={(e) => setItem({ ...item, categoryId: e.target.value })} required>
+                    <option value="">Select a category</option>
+                    {(cats.data?.data || []).map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Item name" htmlFor="name" required>
+                  <Input id="name" placeholder="e.g. Chicken Burger" value={item.name} onChange={(e) => setItem({ ...item, name: e.target.value })} required />
+                </Field>
+                <Field label="Description" htmlFor="description" hint="Short and clear. You can also use AI to generate it after saving.">
+                  <Textarea id="description" placeholder="What's in it, what makes it good" value={item.description} onChange={(e) => setItem({ ...item, description: e.target.value })} />
+                </Field>
+                <Field label="Price (PKR)" htmlFor="price" required>
+                  <Input id="price" type="number" min={0} step="1" placeholder="0" value={item.price} onChange={(e) => setItem({ ...item, price: e.target.value })} required />
+                </Field>
+                <Button type="submit" variant="coral" loading={addItem.isPending} disabled={!item.categoryId || !item.name.trim() || item.price === ""}>Add item</Button>
+              </form>
+            </CardBody>
+          </Card>
         </div>
-      </div>
-      <div>
-        <h2 className="font-semibold">Items</h2>
-        <form
-          className="mt-3 grid gap-2 rounded-2xl bg-surface p-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            addItem.mutate();
-          }}
-        >
-          <Label>Category</Label>
-          <select className="h-11 rounded-xl border border-line px-3" value={item.categoryId} onChange={(e) => setItem({ ...item, categoryId: e.target.value })}>
-            <option value="">Select</option>
-            {(cats.data?.data || []).map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-              </option>
+
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-semibold">Your menu items</h2>
+            <span className="text-sm text-ink-3">{(items.data?.data || []).length} items</span>
+          </div>
+          <div className="mt-4 grid gap-3">
+            {(items.data?.data || []).map((m) => (
+              <Card key={m._id}>
+                <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-ink">{m.name}</p>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${m.isAvailable ? "bg-[#E8F6EF] text-ok" : "bg-[#FDECEC] text-danger"}`}>{m.isAvailable ? "Available" : "Unavailable"}</span>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold tabular text-plum">{formatPkr(m.price)}</p>
+                    <p className="mt-1 text-[13px] text-ink-2">{m.description || "No description yet. You can generate one with AI."}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <MenuDescriptionButton item={m} onSaved={() => qc.invalidateQueries({ queryKey: ["menu-mine"] })} />
+                    <Button size="sm" variant="outline" onClick={async () => { try { await api.patch(`/menu/${m._id}`, { isAvailable: !m.isAvailable }); qc.invalidateQueries({ queryKey: ["menu-mine"] }); } catch (e) { toast.error(getErrorMessage(e)); } }}>
+                      {m.isAvailable ? "Mark unavailable" : "Mark available"}
+                    </Button>
+                  </div>
+                </CardBody>
+              </Card>
             ))}
-          </select>
-          <Input placeholder="Name" value={item.name} onChange={(e) => setItem({ ...item, name: e.target.value })} />
-          <Input placeholder="Description" value={item.description} onChange={(e) => setItem({ ...item, description: e.target.value })} />
-          <Input type="number" placeholder="Price" value={item.price} onChange={(e) => setItem({ ...item, price: Number(e.target.value) })} />
-          <Button type="submit">Add item</Button>
-        </form>
-        <div className="mt-4 grid gap-2">
-          {(items.data?.data || []).map((m) => (
-            <Card key={m._id}>
-              <CardBody className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p>{m.name}</p>
-                  <p className="text-sm text-ink-2">{formatPkr(m.price)}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[12px] text-ink-3">
-                    {m.description || "No description yet"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  <MenuDescriptionButton item={m} onSaved={() => qc.invalidateQueries({ queryKey: ["menu-mine"] })} />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={async () => {
-                      await api.patch(`/menu/${m._id}`, { isAvailable: !m.isAvailable });
-                      qc.invalidateQueries({ queryKey: ["menu-mine"] });
-                    }}
-                  >
-                    {m.isAvailable ? "Available" : "Unavailable"}
-                  </Button>
-                </div>
-              </CardBody>
-            </Card>
-          ))}
+            {!items.isLoading && !items.data?.data?.length && <div className="rounded-[18px] border border-dashed border-line bg-canvas/50 p-8 text-center text-sm text-ink-2">No menu items yet. Add a category, then create your first item.</div>}
+          </div>
         </div>
       </div>
     </div>
