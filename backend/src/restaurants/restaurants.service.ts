@@ -44,8 +44,26 @@ export class RestaurantsService {
   }
 
   async findByOwner(ownerId: string) {
-    const doc = await this.restaurantModel.findOne({ ownerId: new Types.ObjectId(ownerId) });
-    if (!doc) throw new NotFoundException('Restaurant profile not found');
+    let doc = await this.restaurantModel.findOne({ ownerId: new Types.ObjectId(ownerId) });
+    if (!doc) {
+      // Self-heal for accounts created before auto-provisioning existed.
+      doc = await this.restaurantModel.create({
+        ownerId: new Types.ObjectId(ownerId),
+        name: 'My Restaurant',
+        slug: await this.uniqueSlug('my-restaurant'),
+        description: '',
+        address: '',
+        phone: '',
+        cuisineTypes: [],
+        openingHours: [],
+        minimumOrderAmount: 0,
+        estimatedPreparationTime: 30,
+        deliveryAvailability: true,
+        isOpen: false,
+        isTemporarilyPaused: false,
+        approvalStatus: ApprovalStatus.PENDING,
+      });
+    }
     return doc;
   }
 

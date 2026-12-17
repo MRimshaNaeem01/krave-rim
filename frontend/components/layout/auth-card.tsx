@@ -12,12 +12,14 @@ export function AuthCard({
 }) {
   return (
     <CustomerShell footer={false}>
-      <main className="flex justify-center px-4 py-8 md:py-12">
-        <div className="w-full max-w-[380px] rounded-[24px] bg-surface p-5 shadow-[0_16px_40px_rgba(42,24,44,0.08)] ring-1 ring-black/5 sm:p-6">
+      <main className="px-4 py-10 md:py-14">
+        <div className="mx-auto w-full max-w-[560px]">
           <Logo />
-          <h1 className="mt-5 font-display text-[26px] font-semibold leading-tight">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-[13px] text-ink-2">{subtitle}</p>}
-          <div className="mt-5">{children}</div>
+          <div className="mt-8 border-b border-line pb-6">
+            <h1 className="font-display text-[32px] font-semibold leading-tight text-ink sm:text-[38px]">{title}</h1>
+            {subtitle && <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-ink-2">{subtitle}</p>}
+          </div>
+          <div className="mt-8">{children}</div>
         </div>
       </main>
     </CustomerShell>

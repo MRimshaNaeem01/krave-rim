@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { PassportModule } from '@nestjs/passport';
 import { User, UserSchema } from '../users/schemas/user.schema';
 import { RiderProfile, RiderProfileSchema } from '../riders/schemas/rider-profile.schema';
+import { Restaurant, RestaurantSchema } from '../restaurants/schemas/restaurant.schema';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
@@ -13,6 +14,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: RiderProfile.name, schema: RiderProfileSchema },
+      { name: Restaurant.name, schema: RestaurantSchema },
     ]),
     PassportModule,
     JwtModule.register({}),

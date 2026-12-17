@@ -35,6 +35,13 @@ export default function MenuAdmin() {
       <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">Restaurant</p>
       <h1 className="font-display text-[28px] font-semibold">Menu & categories</h1>
       <p className="mt-1 text-sm text-ink-2">Manage categories and menu items. Changes are saved to your live menu.</p>
+      {(cats.isError || items.isError) && (
+        <div className="mt-4 rounded-[14px] border border-[#F3D6A8] bg-[#FFF8EC] px-4 py-3 text-sm text-[#8A5A00]">
+          <p className="font-medium">Restaurant profile setup needed</p>
+          <p className="mt-1">If this is a new restaurant account, complete your restaurant profile first, then come back to add categories and items.</p>
+          <a href="/restaurant/profile" className="mt-2 inline-block font-semibold text-plum underline-offset-2 hover:underline">Go to restaurant profile</a>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[340px_1fr]">
         <div className="space-y-5">

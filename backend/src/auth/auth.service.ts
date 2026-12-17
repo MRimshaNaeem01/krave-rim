@@ -7,6 +7,7 @@ import { Model } from 'mongoose';
 import { Role } from '../common/utils/roles.enum';
 import { User, UserDocument } from '../users/schemas/user.schema';
 import { RiderProfile, RiderProfileDocument } from '../riders/schemas/rider-profile.schema';
+import { ApprovalStatus, Restaurant, RestaurantDocument } from '../restaurants/schemas/restaurant.schema';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 
 export interface AuthTokens {
@@ -19,6 +20,7 @@ export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(RiderProfile.name) private riderProfileModel: Model<RiderProfileDocument>,
+    @InjectModel(Restaurant.name) private restaurantModel: Model<RestaurantDocument>,
     private jwt: JwtService,
     private config: ConfigService,
   ) {}
@@ -47,11 +49,15 @@ export class AuthService {
       await this.riderProfileModel.create({
         userId: user._id,
         phone: dto.phone,
-        vehicleType: 'Bike',
-        vehicleNumber: '',
+        vehicleType: dto.vehicleType?.trim() || 'Bike',
+        vehicleNumber: dto.vehicleNumber?.trim() || '',
         isAvailable: true,
         isActive: true,
       });
+    }
+
+    if (role === Role.RESTAURANT) {
+      await this.createDefaultRestaurantProfile(user.id, dto.fullName, dto.phone);
     }
 
     const tokens = await this.issueTokens(user);
@@ -66,6 +72,14 @@ export class AuthService {
 
     const ok = await argon2.verify(user.passwordHash, dto.password);
     if (!ok) throw new UnauthorizedException('Invalid email or password');
+
+    // Backfill for legacy restaurant owners who signed up before auto-profile creation.
+    if (user.role === Role.RESTAURANT) {
+      const hasProfile = await this.restaurantModel.exists({ ownerId: user._id });
+      if (!hasProfile) {
+        await this.createDefaultRestaurantProfile(user.id, user.fullName, user.phone);
+      }
+    }
 
     const tokens = await this.issueTokens(user);
     await this.storeRefreshToken(user.id, tokens.refreshToken);
@@ -97,8 +111,6 @@ export class AuthService {
   }
 
   async forgotPassword(email: string) {
-    // MVP: acknowledge request without leaking account existence.
-    // Production: generate signed token, email link.
     const user = await this.userModel.findOne({ email: email.toLowerCase() });
     if (user) {
       // eslint-disable-next-line no-console
@@ -108,8 +120,46 @@ export class AuthService {
   }
 
   async resetPassword(_token: string, _newPassword: string) {
-    // MVP placeholder: real implementation needs signed reset tokens stored/emailed.
     throw new BadRequestException('Password reset via token is not configured in this MVP build. Please contact support.');
+  }
+
+  private async createDefaultRestaurantProfile(ownerId: string, fullName: string, phone: string) {
+    const baseName = `${fullName.trim() || 'Restaurant'} Kitchen`.trim();
+    const slug = await this.uniqueRestaurantSlug(baseName);
+    await this.restaurantModel.create({
+      ownerId,
+      name: baseName,
+      slug,
+      description: '',
+      address: '',
+      phone,
+      cuisineTypes: [],
+      openingHours: [],
+      minimumOrderAmount: 0,
+      estimatedPreparationTime: 30,
+      deliveryAvailability: true,
+      isOpen: false,
+      isTemporarilyPaused: false,
+      approvalStatus: ApprovalStatus.PENDING,
+    });
+  }
+
+  private async uniqueRestaurantSlug(name: string) {
+    const base = name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .slice(0, 70) || 'restaurant';
+    let slug = base;
+    let i = 1;
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const found = await this.restaurantModel.exists({ slug });
+      if (!found) return slug;
+      slug = `${base}-${i++}`;
+    }
   }
 
   private async issueTokens(user: UserDocument): Promise<AuthTokens> {

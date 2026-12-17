@@ -32,6 +32,16 @@ export class RegisterDto {
     message: 'Role must be CUSTOMER, RESTAURANT, or RIDER',
   })
   role?: Role.CUSTOMER | Role.RESTAURANT | Role.RIDER;
+
+  @ApiPropertyOptional({ example: 'Bike', description: 'Rider vehicle type (used when role is RIDER).' })
+  @IsOptional()
+  @IsString()
+  vehicleType?: string;
+
+  @ApiPropertyOptional({ example: 'BNG-1234', description: 'Rider vehicle number (optional).' })
+  @IsOptional()
+  @IsString()
+  vehicleNumber?: string;
 }
 
 export class LoginDto {
