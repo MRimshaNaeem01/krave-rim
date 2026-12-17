@@ -14,8 +14,25 @@ export class MenuService {
   ) {}
 
   private async myRestaurant(ownerId: string) {
-    const r = await this.restModel.findOne({ ownerId: new Types.ObjectId(ownerId) });
-    if (!r) throw new ForbiddenException('Restaurant profile not found');
+    let r = await this.restModel.findOne({ ownerId: new Types.ObjectId(ownerId) });
+    if (!r) {
+      r = await this.restModel.create({
+        ownerId: new Types.ObjectId(ownerId),
+        name: 'My Restaurant',
+        slug: `my-restaurant-${ownerId.toString().slice(-6)}`,
+        description: '',
+        address: '',
+        phone: '',
+        cuisineTypes: [],
+        openingHours: [],
+        minimumOrderAmount: 0,
+        estimatedPreparationTime: 30,
+        deliveryAvailability: true,
+        isOpen: false,
+        isTemporarilyPaused: false,
+        approvalStatus: 'PENDING',
+      } as any);
+    }
     return r;
   }
 
